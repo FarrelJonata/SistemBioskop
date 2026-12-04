@@ -46,8 +46,13 @@ public class FilmReguler extends Film implements DapatDinilai {
     }
 
     @Override
+    public String getDetailTeks() {
+        return "Studio " + nomorStudio;
+    }
+
+    @Override
     public void tampilkanInfo() {
         super.tampilkanInfo();
-        System.out.printf("Studio %d%n", nomorStudio);
+        System.out.println(getDetailTeks());
     }
 }

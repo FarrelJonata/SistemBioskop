@@ -56,8 +56,13 @@ public class FilmVIP extends Film implements DapatDipesan {
     }
 
     @Override
+    public String getDetailTeks() {
+        return "Kursi " + jenisKursi + ", layanan " + formatRupiah(biayaLayanan);
+    }
+
+    @Override
     public void tampilkanInfo() {
         super.tampilkanInfo();
-        System.out.printf("Kursi %s, layanan %s%n", jenisKursi, formatRupiah(biayaLayanan));
+        System.out.println(getDetailTeks());
     }
 }

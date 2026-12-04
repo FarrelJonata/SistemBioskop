@@ -66,6 +66,10 @@ public abstract class Film implements Serializable {
         return "Film";
     }
 
+    public String getDetailTeks() {
+        return "-";
+    }
+
     public String getFasilitas() {
         return "Layar standar";
     }

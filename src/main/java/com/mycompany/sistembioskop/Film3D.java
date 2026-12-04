@@ -51,8 +51,13 @@ public class Film3D extends Film implements DapatDipesan, DapatDinilai {
     }
 
     @Override
+    public String getDetailTeks() {
+        return "Kacamata " + formatRupiah(biayaKacamata);
+    }
+
+    @Override
     public void tampilkanInfo() {
         super.tampilkanInfo();
-        System.out.printf("Kacamata %s%n", formatRupiah(biayaKacamata));
+        System.out.println(getDetailTeks());
     }
 }

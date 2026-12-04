@@ -31,21 +31,25 @@ public class TransaksiTiket {
     }
 
     public static void prosesBeli(Member pembeli, Film film, int banyak) {
-        cetakStruk(pembeli, film, banyak, 0);
+        System.out.println(prosesBeliTeks(pembeli, film, banyak, ""));
     }
 
     public static void prosesBeli(Member pembeli, Film film, int banyak, String kodePromo) {
-        double diskon = 0;
-        if (kodePromo.trim().equalsIgnoreCase("HEMAT10")) {
-            diskon = film.hitungHargaTiket(banyak) * 0.10;
-            System.out.println("\nKode promo HEMAT10 diterapkan (diskon 10%).");
-        } else {
-            System.out.println("\nKode promo tidak valid, tidak ada diskon.");
-        }
-        cetakStruk(pembeli, film, banyak, diskon);
+        System.out.println(prosesBeliTeks(pembeli, film, banyak, kodePromo));
     }
 
-    private static void cetakStruk(Member pembeli, Film film, int banyak, double diskon) {
+    public static String prosesBeliTeks(Member pembeli, Film film, int banyak, String kodePromo) {
+        double diskon = 0;
+        String infoPromo = "";
+        if (kodePromo != null && !kodePromo.trim().isEmpty()) {
+            if (kodePromo.trim().equalsIgnoreCase("HEMAT10")) {
+                diskon = film.hitungHargaTiket(banyak) * 0.10;
+                infoPromo = "Kode promo HEMAT10 diterapkan (diskon 10%)." + System.lineSeparator() + System.lineSeparator();
+            } else {
+                infoPromo = "Kode promo tidak valid, tidak ada diskon." + System.lineSeparator() + System.lineSeparator();
+            }
+        }
+
         double subtotal = film.hitungHargaTiket(banyak);
         double total = subtotal - diskon;
         int poinDidapat = banyak * 10;
@@ -54,23 +58,26 @@ public class TransaksiTiket {
         totalPendapatan += total;
         pembeli.tambahPoin(poinDidapat);
 
-        System.out.println("\n========== STRUK PEMBELIAN ==========");
-        System.out.printf("Pembeli      : %s (%s)%n", pembeli.getNama(), pembeli.getId());
-        System.out.printf("Film         : %s%n", film.getJudul());
-        System.out.printf("Jenis        : %s%n", film.getJenis());
-        System.out.printf("Fasilitas    : %s%n", film.getFasilitas());
-        System.out.printf("Harga/tiket  : %s%n", Film.formatRupiah(film.hitungHargaTiket()));
-        System.out.printf("Jumlah tiket : %d%n", banyak);
-        System.out.printf("Subtotal     : %s%n", Film.formatRupiah(subtotal));
-        System.out.printf("Diskon       : %s%n", Film.formatRupiah(diskon));
-        System.out.printf("TOTAL BAYAR  : %s%n", Film.formatRupiah(total));
-        System.out.printf("Poin didapat : +%d (total poin %d)%n", poinDidapat, pembeli.getPoin());
-        System.out.println("=====================================");
-        System.out.println("[STATUS] Transaksi berhasil diproses.");
+        StringBuilder struk = new StringBuilder(infoPromo);
+        struk.append(String.format("========== STRUK PEMBELIAN ==========%n"));
+        struk.append(String.format("Pembeli      : %s (%s)%n", pembeli.getNama(), pembeli.getId()));
+        struk.append(String.format("Film         : %s%n", film.getJudul()));
+        struk.append(String.format("Jenis        : %s%n", film.getJenis()));
+        struk.append(String.format("Fasilitas    : %s%n", film.getFasilitas()));
+        struk.append(String.format("Harga/tiket  : %s%n", Film.formatRupiah(film.hitungHargaTiket())));
+        struk.append(String.format("Jumlah tiket : %d%n", banyak));
+        struk.append(String.format("Subtotal     : %s%n", Film.formatRupiah(subtotal)));
+        struk.append(String.format("Diskon       : %s%n", Film.formatRupiah(diskon)));
+        struk.append(String.format("TOTAL BAYAR  : %s%n", Film.formatRupiah(total)));
+        struk.append(String.format("Poin didapat : +%d (total poin %d)%n", poinDidapat, pembeli.getPoin()));
+        struk.append(String.format("=====================================%n"));
+        struk.append("[STATUS] Transaksi berhasil diproses.");
 
         String waktu = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
         tulisLog("[" + waktu + "] " + pembeli.getId() + " (" + pembeli.getNama() + ") membeli "
                 + banyak + " tiket " + film.getJenis() + " \"" + film.getJudul()
                 + "\" | Total " + Film.formatRupiah(total));
+
+        return struk.toString();
     }
 }

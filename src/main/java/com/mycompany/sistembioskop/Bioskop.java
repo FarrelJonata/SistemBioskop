@@ -145,7 +145,7 @@ public class Bioskop {
         }
     }
 
-    public void simpanDataKeFile() {
+    public boolean simpanDataKeFile() {
         try {
             FileOutputStream fileKeluar = new FileOutputStream(FILE_DATA);
             ObjectOutputStream mesinPembeku = new ObjectOutputStream(fileKeluar);
@@ -158,8 +158,10 @@ public class Bioskop {
             mesinPembeku.close();
             System.out.println("[FILE] Data berhasil disimpan ke " + FILE_DATA
                     + " (" + daftarFilm.size() + " film, " + dataMember.size() + " member).");
+            return true;
         } catch (IOException e) {
             System.out.println("[FILE] Gagal menyimpan data: " + e.getMessage());
+            return false;
         }
     }
 
@@ -195,25 +197,59 @@ public class Bioskop {
     }
 
     public void bacaLogTransaksi() {
+        System.out.println("\n--- Isi " + TransaksiTiket.FILE_LOG + " ---");
+        System.out.println(getLogTransaksiTeks());
+    }
+
+    public String getLogTransaksiTeks() {
         File fileLog = new File(TransaksiTiket.FILE_LOG);
         if (!fileLog.exists()) {
-            System.out.println("\n[FILE] Belum ada log transaksi (" + TransaksiTiket.FILE_LOG + " belum dibuat).");
-            return;
+            return "Belum ada log transaksi (" + TransaksiTiket.FILE_LOG + " belum dibuat).";
         }
 
         try {
             Scanner mesinBaca = new Scanner(fileLog);
-            System.out.println("\n--- Isi " + TransaksiTiket.FILE_LOG + " ---");
+            StringBuilder isi = new StringBuilder();
             int jumlahCatatan = 0;
             while (mesinBaca.hasNextLine()) {
-                System.out.println(mesinBaca.nextLine());
+                isi.append(mesinBaca.nextLine()).append("\n");
                 jumlahCatatan++;
             }
             mesinBaca.close();
-            System.out.println("--- Total " + jumlahCatatan + " catatan ---");
+            isi.append("--- Total ").append(jumlahCatatan).append(" catatan ---");
+            return isi.toString();
         } catch (FileNotFoundException e) {
-            System.out.println("[FILE] Gagal: file log tidak ditemukan.");
+            return "[FILE] Gagal: file log tidak ditemukan.";
         }
+    }
+
+    public ArrayList<Film> getDaftarFilm() {
+        return new ArrayList<>(daftarFilm);
+    }
+
+    public String getDaftarMemberTeks() {
+        if (dataMember.isEmpty()) {
+            return "Belum ada member terdaftar.";
+        }
+        StringBuilder isi = new StringBuilder();
+        isi.append(String.format("Daftar Member (Total: %d)%n%n", dataMember.size()));
+        ArrayList<String> urutanId = new ArrayList<>(dataMember.keySet());
+        Collections.sort(urutanId);
+        int nomor = 1;
+        for (String id : urutanId) {
+            Member m = dataMember.get(id);
+            isi.append(String.format("%-3d| %-8s | %-18s | %d poin%n", nomor++, m.getId(), m.getNama(), m.getPoin()));
+        }
+        return isi.toString();
+    }
+
+    public String getInfoBioskopTeks() {
+        return nama.toUpperCase() + "\n\nKomponen internal bioskop (Composition):\n"
+                + "- " + studioReguler.getInfoTeks() + "\n"
+                + "- " + studioPremium.getInfoTeks() + "\n\n"
+                + "Total kapasitas  : " + (studioReguler.getKapasitasKursi() + studioPremium.getKapasitasKursi()) + " kursi\n"
+                + "Film tayang      : " + daftarFilm.size() + " film\n"
+                + "Member terdaftar : " + dataMember.size() + " orang";
     }
 
     private static void cetakHeader() {

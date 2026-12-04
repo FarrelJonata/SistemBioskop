@@ -30,6 +30,10 @@ public class Studio implements Serializable {
         this.kapasitasKursi = kapasitasKursi;
     }
 
+    public String getInfoTeks() {
+        return nama + " - kapasitas " + kapasitasKursi + " kursi";
+    }
+
     public void tampilkanInfo() {
         System.out.printf("-> [STUDIO] %-18s | kapasitas %d kursi%n", nama, kapasitasKursi);
     }

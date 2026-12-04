@@ -61,8 +61,13 @@ public class FilmIMAX extends Film implements DapatDipesan, DapatDinilai {
     }
 
     @Override
+    public String getDetailTeks() {
+        return "Layar " + ukuranLayar + ", premium " + formatRupiah(biayaPremium);
+    }
+
+    @Override
     public void tampilkanInfo() {
         super.tampilkanInfo();
-        System.out.printf("Layar %s, premium %s%n", ukuranLayar, formatRupiah(biayaPremium));
+        System.out.println(getDetailTeks());
     }
 }

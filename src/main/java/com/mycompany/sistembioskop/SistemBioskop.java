@@ -12,7 +12,7 @@ public class SistemBioskop {
         try {
             bioskop = new Bioskop("CineTix Lampung");
             if (!bioskop.muatDataDariFile()) {
-                isiDataAwal();
+                isiDataAwal(bioskop);
             }
         } catch (DataTidakValidException e) {
             System.out.println("[ERROR] Gagal menyiapkan bioskop: " + e.getMessage());
@@ -319,16 +319,16 @@ public class SistemBioskop {
         }
     }
 
-    static void isiDataAwal() throws DataTidakValidException {
-        bioskop.tambahFilm(new FilmReguler("Langit Terakhir", "Drama", 110, 35000, 2));
-        bioskop.tambahFilm(new FilmReguler("Tawa di Ujung Senja", "Komedi", 95, 35000, 4));
-        bioskop.tambahFilm(new Film3D("Petualangan Rimba Biru", "Animasi", 100, 40000, 5000));
-        bioskop.tambahFilm(new FilmIMAX("Badai Samudra", "Aksi", 150, 50000, 25000, "26 x 19 m"));
-        bioskop.tambahFilm(new FilmVIP("Malam Premiere", "Romantis", 120, 50000, 30000, "Recliner"));
+    static void isiDataAwal(Bioskop target) throws DataTidakValidException {
+        target.tambahFilm(new FilmReguler("Langit Terakhir", "Drama", 110, 35000, 2));
+        target.tambahFilm(new FilmReguler("Tawa di Ujung Senja", "Komedi", 95, 35000, 4));
+        target.tambahFilm(new Film3D("Petualangan Rimba Biru", "Animasi", 100, 40000, 5000));
+        target.tambahFilm(new FilmIMAX("Badai Samudra", "Aksi", 150, 50000, 25000, "26 x 19 m"));
+        target.tambahFilm(new FilmVIP("Malam Premiere", "Romantis", 120, 50000, 30000, "Recliner"));
 
-        bioskop.tambahMember(new Member("MBR001", "Budi Santoso"));
-        bioskop.tambahMember(new Member("MBR002", "Siti Aminah"));
-        bioskop.tambahMember(new Member("MBR003", "Rizky Pratama"));
+        target.tambahMember(new Member("MBR001", "Budi Santoso"));
+        target.tambahMember(new Member("MBR002", "Siti Aminah"));
+        target.tambahMember(new Member("MBR003", "Rizky Pratama"));
     }
 
     static String bacaTeks(String prompt) {
