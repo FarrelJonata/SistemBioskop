@@ -10,10 +10,15 @@
         <maven.compiler.release>26</maven.compiler.release>
         <exec.mainClass>com.mycompany.sistembioskop.Launcher</exec.mainClass>
     </properties>
-    <dependencies>
+        <dependencies>
         <dependency>
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-controls</artifactId>
+            <version>25.0.1</version>
+        </dependency>
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-fxml</artifactId>
             <version>25.0.1</version>
         </dependency>
     </dependencies>

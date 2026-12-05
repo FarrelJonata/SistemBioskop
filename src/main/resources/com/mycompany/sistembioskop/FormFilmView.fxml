@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane fitToWidth="true" style="-fx-background-color: transparent;"
+            xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.mycompany.sistembioskop.FormFilmController"
+            onKeyPressed="#handleShortcut">
+    <content>
+        <HBox spacing="24">
+            <padding>
+                <Insets top="20" right="20" bottom="20" left="20"/>
+            </padding>
+
+            <VBox spacing="8" minWidth="500" prefWidth="500">
+                <Label text="Form Tambah Film" style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #111827;"/>
+
+                <GridPane hgap="10" vgap="3">
+                    <columnConstraints>
+                        <ColumnConstraints minWidth="170" prefWidth="170"/>
+                        <ColumnConstraints hgrow="ALWAYS" prefWidth="300"/>
+                    </columnConstraints>
+
+                    <Label text="Jenis film" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                    <HBox spacing="14" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                        <RadioButton fx:id="rbReguler" text="Reguler" selected="true" onAction="#handleJenisBerubah">
+                            <toggleGroup>
+                                <ToggleGroup fx:id="tgJenis"/>
+                            </toggleGroup>
+                        </RadioButton>
+                        <RadioButton fx:id="rb3D" text="3D" toggleGroup="$tgJenis" onAction="#handleJenisBerubah"/>
+                        <RadioButton fx:id="rbIMAX" text="IMAX" toggleGroup="$tgJenis" onAction="#handleJenisBerubah"/>
+                        <RadioButton fx:id="rbVIP" text="VIP" toggleGroup="$tgJenis" onAction="#handleJenisBerubah"/>
+                    </HBox>
+
+                    <Label text="Judul film" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                    <TextField fx:id="tfJudul" promptText="Contoh: Cinta di Ujung Senja" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                    <Label fx:id="lblErrJudul" style="-fx-text-fill: #dc2626; -fx-font-size: 11px;" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+
+                    <Label text="Genre" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
+                    <ComboBox fx:id="cbGenre" promptText="Pilih genre" prefWidth="200" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+                    <Label fx:id="lblErrGenre" style="-fx-text-fill: #dc2626; -fx-font-size: 11px;" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+
+                    <Label text="Durasi (menit)" GridPane.columnIndex="0" GridPane.rowIndex="5"/>
+                    <TextField fx:id="tfDurasi" promptText="1 - 600" GridPane.columnIndex="1" GridPane.rowIndex="5"/>
+                    <Label fx:id="lblErrDurasi" style="-fx-text-fill: #dc2626; -fx-font-size: 11px;" GridPane.columnIndex="1" GridPane.rowIndex="6"/>
+
+                    <Label text="Harga dasar (Rp)" GridPane.columnIndex="0" GridPane.rowIndex="7"/>
+                    <TextField fx:id="tfHarga" promptText="Contoh: 40000" onKeyPressed="#handleEnter" GridPane.columnIndex="1" GridPane.rowIndex="7"/>
+                    <Label fx:id="lblErrHarga" style="-fx-text-fill: #dc2626; -fx-font-size: 11px;" GridPane.columnIndex="1" GridPane.rowIndex="8"/>
+
+                    <Label fx:id="lblEkstra1" GridPane.columnIndex="0" GridPane.rowIndex="9"/>
+                    <TextField fx:id="tfEkstra1" onKeyPressed="#handleEnter" GridPane.columnIndex="1" GridPane.rowIndex="9"/>
+                    <Label fx:id="lblErrEkstra1" style="-fx-text-fill: #dc2626; -fx-font-size: 11px;" GridPane.columnIndex="1" GridPane.rowIndex="10"/>
+
+                    <Label fx:id="lblEkstra2" GridPane.columnIndex="0" GridPane.rowIndex="11"/>
+                    <TextField fx:id="tfEkstra2" onKeyPressed="#handleEnter" GridPane.columnIndex="1" GridPane.rowIndex="11"/>
+                    <Label fx:id="lblErrEkstra2" style="-fx-text-fill: #dc2626; -fx-font-size: 11px;" GridPane.columnIndex="1" GridPane.rowIndex="12"/>
+
+                    <Label text="Tanggal rilis" GridPane.columnIndex="0" GridPane.rowIndex="13"/>
+                    <DatePicker fx:id="dpRilis" promptText="dd-MM-yyyy" GridPane.columnIndex="1" GridPane.rowIndex="13"/>
+                    <Label fx:id="lblErrRilis" style="-fx-text-fill: #dc2626; -fx-font-size: 11px;" GridPane.columnIndex="1" GridPane.rowIndex="14"/>
+
+                    <Label text="Sinopsis" GridPane.columnIndex="0" GridPane.rowIndex="15" GridPane.valignment="TOP"/>
+                    <TextArea fx:id="taSinopsis" promptText="Ringkasan cerita (maks. 200 karakter)" prefRowCount="3" wrapText="true"
+                              onKeyReleased="#handleKetikSinopsis" GridPane.columnIndex="1" GridPane.rowIndex="15"/>
+                    <Label fx:id="lblSinopsis" text="0/200 karakter" style="-fx-text-fill: #6b7280; -fx-font-size: 11px;"
+                           GridPane.columnIndex="1" GridPane.rowIndex="16"/>
+
+                    <CheckBox fx:id="chkTayang" text="Sedang tayang" selected="true" GridPane.columnIndex="1" GridPane.rowIndex="17"/>
+
+                    <HBox spacing="10" GridPane.columnIndex="1" GridPane.rowIndex="18">
+                        <Button fx:id="btnSimpan" text="Simpan Film" onAction="#handleOperasi"
+                                style="-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-weight: bold;"/>
+                        <Button fx:id="btnReset" text="Reset Form" onAction="#handleOperasi"/>
+                    </HBox>
+                </GridPane>
+
+                <Label text="Tip: tekan Enter di kolom harga atau Ctrl+S untuk menyimpan."
+                       style="-fx-text-fill: #6b7280; -fx-font-size: 11px;"/>
+            </VBox>
+
+            <VBox spacing="8" prefWidth="290" HBox.hgrow="ALWAYS">
+                <Label text="Film Terdaftar" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #111827;"/>
+                <Label text="Klik dua kali pada film untuk mengubah judul." style="-fx-text-fill: #6b7280; -fx-font-size: 11px;"/>
+                <ListView fx:id="lvFilm" prefHeight="360" onMouseClicked="#handleKlikDaftar"/>
+                <HBox spacing="10">
+                    <Button text="Ubah Status Tayang" onAction="#handleUbahStatus"/>
+                    <Button text="Hapus Film" onAction="#handleHapus"
+                            style="-fx-background-color: #ef4444; -fx-text-fill: white; -fx-font-weight: bold;"/>
+                </HBox>
+            </VBox>
+        </HBox>
+    </content>
+</ScrollPane>

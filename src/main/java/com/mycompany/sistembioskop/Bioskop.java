@@ -52,6 +52,19 @@ public class Bioskop {
         daftarFilm.add(film);
     }
 
+    public boolean adaFilmDenganJudul(String judul) {
+        for (Film film : daftarFilm) {
+            if (film.getJudul().equalsIgnoreCase(judul.trim())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean hapusFilm(Film film) {
+        return daftarFilm.remove(film);
+    }
+
     public Film getFilm(int nomor) throws DataTidakDitemukanException {
         if (nomor < 1 || nomor > daftarFilm.size()) {
             throw new DataTidakDitemukanException("Film nomor " + nomor + " tidak ada di daftar.");

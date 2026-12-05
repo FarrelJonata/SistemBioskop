@@ -1,16 +1,22 @@
 package com.mycompany.sistembioskop;
 
+import java.io.IOException;
+import java.util.Optional;
 import java.util.function.Function;
 import javafx.application.Application;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
@@ -26,6 +32,7 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import javafx.stage.WindowEvent;
 import javafx.util.StringConverter;
 
 public class BioskopGUI extends Application {
@@ -48,7 +55,8 @@ public class BioskopGUI extends Application {
     private final Label labelStatistik = new Label();
 
     private VBox panelFilm;
-    private VBox panelTambah;
+    private Node panelTambah;
+    private FormFilmController formFilmController;
     private VBox panelTransaksi;
     private VBox panelMember;
     private VBox panelData;
@@ -68,7 +76,7 @@ public class BioskopGUI extends Application {
         sceneLogin = buatSceneLogin();
         sceneDashboard = buatSceneDashboard();
 
-        stage.setOnCloseRequest(e -> bioskop.simpanDataKeFile());
+        stage.setOnCloseRequest(this::tanganiPenutupanJendela);
         tampilkanLogin();
         stage.show();
     }
@@ -159,7 +167,7 @@ public class BioskopGUI extends Application {
         dashboardRoot = new BorderPane();
 
         panelFilm = buatPanelFilm();
-        panelTambah = buatPanelTambah();
+        panelTambah = buatPanelTambahFXML();
         panelTransaksi = buatPanelTransaksi();
         panelMember = buatPanelMember();
         panelData = buatPanelData();
@@ -194,7 +202,12 @@ public class BioskopGUI extends Application {
                 "-fx-background-color: #dc2626; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;");
         tombolLogout.setOnAction(e -> tampilkanLogin());
 
-        HBox navbar = new HBox(15, judul, pengisi, labelPetugas, tombolLogout);
+        Button tombolKeluar = new Button("Keluar");
+        aturHover(tombolKeluar, "-fx-background-color: #4b5563; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;",
+                "-fx-background-color: #374151; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;");
+        tombolKeluar.setOnAction(e -> stage.fireEvent(new WindowEvent(stage, WindowEvent.WINDOW_CLOSE_REQUEST)));
+
+        HBox navbar = new HBox(15, judul, pengisi, labelPetugas, tombolLogout, tombolKeluar);
         navbar.setAlignment(Pos.CENTER_LEFT);
         navbar.setPadding(new Insets(12, 20, 12, 20));
         navbar.setStyle("-fx-background-color: #1f2937;");
@@ -217,7 +230,7 @@ public class BioskopGUI extends Application {
         return sidebar;
     }
 
-    private Button buatTombolNav(String teks, java.util.function.Supplier<VBox> tujuan) {
+    private Button buatTombolNav(String teks, java.util.function.Supplier<Node> tujuan) {
         Button tombol = new Button(teks);
         tombol.setMaxWidth(Double.MAX_VALUE);
         aturHover(tombol, GAYA_NAV, GAYA_NAV_HOVER);
@@ -261,8 +274,9 @@ public class BioskopGUI extends Application {
         tabelFilm.getColumns().add(buatKolom("Genre", Film::getGenre, 110));
         tabelFilm.getColumns().add(buatKolom("Durasi", f -> f.getDurasiMenit() + " mnt", 80));
         tabelFilm.getColumns().add(buatKolom("Harga Tiket", f -> Film.formatRupiah(f.hitungHargaTiket()), 110));
+        tabelFilm.getColumns().add(buatKolom("Status", f -> f.isSedangTayang() ? "Tayang" : "Tidak tayang", 90));
         tabelFilm.getColumns().add(kolomDetail);
-        kolomDetail.prefWidthProperty().bind(tabelFilm.widthProperty().subtract(75 + 210 + 110 + 80 + 110 + 20));
+        kolomDetail.prefWidthProperty().bind(tabelFilm.widthProperty().subtract(75 + 210 + 110 + 80 + 110 + 90 + 20));
         tabelFilm.setOnMouseClicked(e -> {
             if (e.getClickCount() == 2) {
                 Film dipilih = tabelFilm.getSelectionModel().getSelectedItem();
@@ -307,113 +321,49 @@ public class BioskopGUI extends Application {
                 + "Genre / Durasi: " + film.getGenre() + " / " + film.getDurasiMenit() + " menit\n"
                 + "Harga tiket   : " + Film.formatRupiah(film.hitungHargaTiket()) + "\n"
                 + "Fasilitas     : " + film.getFasilitas() + "\n"
-                + "Detail        : " + film.getDetailTeks();
+                + "Detail        : " + film.getDetailTeks() + "\n"
+                + "Tanggal rilis : " + film.getTanggalRilisTeks() + "\n"
+                + "Status        : " + (film.isSedangTayang() ? "Sedang tayang" : "Tidak tayang") + "\n"
+                + "Sinopsis      : " + (film.getSinopsis().isEmpty() ? "-" : film.getSinopsis());
         tampilkanPesan(Alert.AlertType.INFORMATION, "Detail Film", isi);
     }
 
-    private VBox buatPanelTambah() {
-        Label judul = judulPanel("Tambah Film Baru");
+    private Node buatPanelTambahFXML() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("FormFilmView.fxml"));
+            Parent akar = loader.load();
+            formFilmController = loader.getController();
+            formFilmController.setBioskop(bioskop);
+            formFilmController.setPelaporStatus(this::perbaruiStatus);
+            return akar;
+        } catch (IOException | NullPointerException e) {
+            e.printStackTrace();
+            Label labelGagal = new Label("Gagal memuat FormFilmView.fxml: " + e.getMessage());
+            labelGagal.setStyle("-fx-text-fill: #dc2626; -fx-font-weight: bold;");
+            return buatPanel(judulPanel("Tambah Film Baru"), labelGagal);
+        }
+    }
 
-        ComboBox<String> comboJenis = new ComboBox<>(FXCollections.observableArrayList("Reguler", "3D", "IMAX", "VIP"));
-        comboJenis.setValue("Reguler");
-        TextField fieldJudul = new TextField();
-        TextField fieldGenre = new TextField();
-        TextField fieldDurasi = new TextField();
-        TextField fieldHarga = new TextField();
-        TextField fieldEkstra1 = new TextField();
-        TextField fieldEkstra2 = new TextField();
-        Label labelEkstra1 = new Label();
-        Label labelEkstra2 = new Label();
+    private void tanganiPenutupanJendela(WindowEvent event) {
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.initOwner(stage);
+        alert.setTitle("Konfirmasi Keluar");
+        alert.setHeaderText("Tutup aplikasi CineTix?");
+        alert.setContentText("Simpan perubahan data sebelum keluar?");
 
-        Runnable aturEkstra = () -> {
-            String jenis = comboJenis.getValue();
-            boolean adaDua = jenis.equals("IMAX") || jenis.equals("VIP");
-            switch (jenis) {
-                case "Reguler":
-                    labelEkstra1.setText("Nomor studio (1-10)");
-                    break;
-                case "3D":
-                    labelEkstra1.setText("Biaya kacamata (Rp)");
-                    break;
-                case "IMAX":
-                    labelEkstra1.setText("Biaya premium (Rp)");
-                    labelEkstra2.setText("Ukuran layar");
-                    break;
-                default:
-                    labelEkstra1.setText("Biaya layanan VIP (Rp)");
-                    labelEkstra2.setText("Jenis kursi (Recliner/Sofa)");
-            }
-            labelEkstra2.setVisible(adaDua);
-            labelEkstra2.setManaged(adaDua);
-            fieldEkstra2.setVisible(adaDua);
-            fieldEkstra2.setManaged(adaDua);
-        };
-        comboJenis.setOnAction(e -> aturEkstra.run());
-        aturEkstra.run();
+        ButtonType simpanKeluar = new ButtonType("Simpan dan Keluar");
+        ButtonType keluarSaja = new ButtonType("Keluar Tanpa Simpan");
+        ButtonType batal = new ButtonType("Batal", ButtonBar.ButtonData.CANCEL_CLOSE);
+        alert.getButtonTypes().setAll(simpanKeluar, keluarSaja, batal);
 
-        GridPane form = new GridPane();
-        form.setHgap(12);
-        form.setVgap(10);
-        form.add(new Label("Jenis film"), 0, 0);
-        form.add(comboJenis, 1, 0);
-        form.add(new Label("Judul film"), 0, 1);
-        form.add(fieldJudul, 1, 1);
-        form.add(new Label("Genre"), 0, 2);
-        form.add(fieldGenre, 1, 2);
-        form.add(new Label("Durasi (menit)"), 0, 3);
-        form.add(fieldDurasi, 1, 3);
-        form.add(new Label("Harga dasar (Rp)"), 0, 4);
-        form.add(fieldHarga, 1, 4);
-        form.add(labelEkstra1, 0, 5);
-        form.add(fieldEkstra1, 1, 5);
-        form.add(labelEkstra2, 0, 6);
-        form.add(fieldEkstra2, 1, 6);
-
-        Button tombolSimpan = new Button("Simpan Film");
-        aturHover(tombolSimpan, GAYA_TOMBOL, GAYA_TOMBOL_HOVER);
-        tombolSimpan.setOnAction(e -> {
-            try {
-                String jenis = comboJenis.getValue();
-                String judulFilm = fieldJudul.getText();
-                String genre = fieldGenre.getText();
-                int durasi = Integer.parseInt(fieldDurasi.getText().trim());
-                double harga = Double.parseDouble(fieldHarga.getText().trim());
-                String ekstra1 = fieldEkstra1.getText().trim();
-
-                Film baru;
-                switch (jenis) {
-                    case "Reguler":
-                        baru = new FilmReguler(judulFilm, genre, durasi, harga, Integer.parseInt(ekstra1));
-                        break;
-                    case "3D":
-                        baru = new Film3D(judulFilm, genre, durasi, harga, Double.parseDouble(ekstra1));
-                        break;
-                    case "IMAX":
-                        baru = new FilmIMAX(judulFilm, genre, durasi, harga,
-                                Double.parseDouble(ekstra1), fieldEkstra2.getText());
-                        break;
-                    default:
-                        baru = new FilmVIP(judulFilm, genre, durasi, harga,
-                                Double.parseDouble(ekstra1), fieldEkstra2.getText());
-                }
-                bioskop.tambahFilm(baru);
-
-                fieldJudul.clear();
-                fieldGenre.clear();
-                fieldDurasi.clear();
-                fieldHarga.clear();
-                fieldEkstra1.clear();
-                fieldEkstra2.clear();
-                perbaruiStatus("Film \"" + baru.getJudul() + "\" berhasil ditambahkan.");
-                tampilkanPesan(Alert.AlertType.INFORMATION, "Berhasil", "Film \"" + baru.getJudul() + "\" berhasil ditambahkan.");
-            } catch (NumberFormatException ex) {
-                tampilkanPesan(Alert.AlertType.ERROR, "Input salah", "Durasi, harga, dan biaya harus berupa angka.");
-            } catch (DataTidakValidException ex) {
-                tampilkanPesan(Alert.AlertType.WARNING, "Data tidak valid", ex.getMessage());
-            }
-        });
-
-        return buatPanel(judul, form, tombolSimpan);
+        Optional<ButtonType> hasil = alert.showAndWait();
+        if (hasil.isPresent() && hasil.get() == simpanKeluar) {
+            bioskop.simpanDataKeFile();
+        } else if (hasil.isPresent() && hasil.get() == keluarSaja) {
+            System.out.println("[FILE] Keluar tanpa menyimpan data.");
+        } else {
+            event.consume();
+        }
     }
 
     private VBox buatPanelTransaksi() {
@@ -514,6 +464,9 @@ public class BioskopGUI extends Application {
 
         tombolTambah.setOnAction(e -> {
             try {
+                if (!fieldId.getText().trim().toUpperCase().matches("MBR\\d{3}")) {
+                    throw new DataTidakValidException("Format ID member harus MBR diikuti 3 angka (contoh: MBR004).");
+                }
                 Member baru = new Member(fieldId.getText(), fieldNama.getText());
                 bioskop.tambahMember(baru);
                 fieldId.clear();
@@ -587,10 +540,14 @@ public class BioskopGUI extends Application {
         return buatPanel(judul, barTombol, areaData);
     }
 
-    private void tampilkanPanel(VBox panel) {
+    private void tampilkanPanel(Node panel) {
         dashboardRoot.setCenter(panel);
         if (panel == panelFilm) {
             refreshTabel();
+        } else if (panel == panelTambah) {
+            if (formFilmController != null) {
+                formFilmController.segarkanDaftar();
+            }
         } else if (panel == panelTransaksi) {
             muatPilihanFilm();
         } else if (panel == panelMember) {
@@ -628,11 +585,7 @@ public class BioskopGUI extends Application {
     }
 
     private void tampilkanPesan(Alert.AlertType tipe, String judul, String isi) {
-        Alert alert = new Alert(tipe);
-        alert.setTitle(judul);
-        alert.setHeaderText(null);
-        alert.setContentText(isi);
-        alert.showAndWait();
+        DialogHelper.tampilkan(tipe, judul, isi);
     }
 
     public static void main(String[] args) {
