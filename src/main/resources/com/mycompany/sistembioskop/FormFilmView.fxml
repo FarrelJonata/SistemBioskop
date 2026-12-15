@@ -6,7 +6,7 @@
 
 <ScrollPane fitToWidth="true" style="-fx-background-color: transparent;"
             xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.mycompany.sistembioskop.FormFilmController"
+            fx:controller="com.mycompany.sistembioskop.controller.FormFilmController"
             onKeyPressed="#handleShortcut">
     <content>
         <HBox spacing="24">

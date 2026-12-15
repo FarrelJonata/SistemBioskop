@@ -1,4 +1,6 @@
-package com.mycompany.sistembioskop;
+package com.mycompany.sistembioskop.view;
+
+import com.mycompany.sistembioskop.view.BioskopGUI;
 
 public class Launcher {
 

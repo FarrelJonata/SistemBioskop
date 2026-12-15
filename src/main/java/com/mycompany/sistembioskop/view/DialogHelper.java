@@ -1,4 +1,4 @@
-package com.mycompany.sistembioskop;
+package com.mycompany.sistembioskop.view;
 
 import java.util.List;
 import java.util.Optional;

@@ -1,10 +1,11 @@
-package com.mycompany.sistembioskop;
+package com.mycompany.sistembioskop.model;
 
 import java.io.FileWriter;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
+/** Domain type pada model CineTix. */
 public class TransaksiTiket {
     public static final String FILE_LOG = "log_transaksi.txt";
 
@@ -20,13 +21,10 @@ public class TransaksiTiket {
     }
 
     public static void tulisLog(String pesan) {
-        try {
-            FileWriter pipaTulis = new FileWriter(FILE_LOG, true);
+        try (FileWriter pipaTulis = new FileWriter(FILE_LOG, true)) {
             pipaTulis.write(pesan + System.lineSeparator());
-            pipaTulis.close();
-            System.out.println("[FILE] Transaksi dicatat ke " + FILE_LOG);
         } catch (IOException e) {
-            System.out.println("[FILE] Gagal menulis log: " + e.getMessage());
+            throw new IllegalStateException("Gagal menulis log transaksi.", e);
         }
     }
 
@@ -39,6 +37,9 @@ public class TransaksiTiket {
     }
 
     public static String prosesBeliTeks(Member pembeli, Film film, int banyak, String kodePromo) {
+        if (pembeli == null || film == null || banyak < 1 || banyak > 10) {
+            throw new IllegalArgumentException("Data transaksi tidak valid.");
+        }
         double diskon = 0;
         String infoPromo = "";
         if (kodePromo != null && !kodePromo.trim().isEmpty()) {

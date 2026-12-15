@@ -1,5 +1,6 @@
-package com.mycompany.sistembioskop;
+package com.mycompany.sistembioskop.model;
 
+/** Domain type pada model CineTix. */
 public class FilmReguler extends Film implements DapatDinilai {
     private static final long serialVersionUID = 1L;
 

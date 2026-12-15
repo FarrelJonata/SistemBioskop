@@ -1,7 +1,8 @@
-package com.mycompany.sistembioskop;
+package com.mycompany.sistembioskop.model;
 
 import java.io.Serializable;
 
+/** Domain type pada model CineTix. */
 public class Member implements Serializable {
     private static final long serialVersionUID = 1L;
 

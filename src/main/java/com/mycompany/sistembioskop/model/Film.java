@@ -1,9 +1,10 @@
-package com.mycompany.sistembioskop;
+package com.mycompany.sistembioskop.model;
 
 import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
+/** Domain type pada model CineTix. */
 public abstract class Film implements Serializable {
     private static final long serialVersionUID = 1L;
 

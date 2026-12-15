@@ -1,8 +1,7 @@
-package com.mycompany.sistembioskop;
+package com.mycompany.sistembioskop.model;
 
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.ObjectInputStream;
@@ -11,7 +10,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Scanner;
+import java.util.List;
+import java.nio.file.Path;
 
+/** Model utama yang mengelola film, member, studio, dan persistensi bioskop. */
 public class Bioskop {
     public static final String FILE_DATA = "data_bioskop.dat";
 
@@ -48,7 +50,17 @@ public class Bioskop {
         System.out.println("=============================================");
     }
 
-    public void tambahFilm(Film film) {
+    /** Menambahkan film dengan validasi keunikan judul.
+     * @param film film yang akan ditambahkan
+     * @throws IllegalArgumentException jika film null atau judul sudah terdaftar
+     */
+    public void tambahFilm(Film film) throws DataTidakValidException {
+        if (film == null) {
+            throw new DataTidakValidException("Film tidak boleh null.");
+        }
+        if (adaFilmDenganJudul(film.getJudul())) {
+            throw new DataTidakValidException("Film dengan judul tersebut sudah terdaftar.");
+        }
         daftarFilm.add(film);
     }
 
@@ -122,7 +134,14 @@ public class Bioskop {
         cetakGaris();
     }
 
+    /** Mendaftarkan member dengan ID unik.
+     * @param member member yang didaftarkan
+     * @throws DataTidakValidException jika member null atau ID sudah digunakan
+     */
     public void tambahMember(Member member) throws DataTidakValidException {
+        if (member == null) {
+            throw new DataTidakValidException("Member tidak boleh null.");
+        }
         if (dataMember.containsKey(member.getId())) {
             throw new DataTidakValidException("ID member " + member.getId() + " sudah terdaftar.");
         }
@@ -158,54 +177,70 @@ public class Bioskop {
         }
     }
 
+    /** Menyimpan data film, member, dan statistik transaksi ke file.
+     * @return true jika penyimpanan berhasil
+     */
     public boolean simpanDataKeFile() {
         try {
-            FileOutputStream fileKeluar = new FileOutputStream(FILE_DATA);
-            ObjectOutputStream mesinPembeku = new ObjectOutputStream(fileKeluar);
-
-            mesinPembeku.writeObject(daftarFilm);
-            mesinPembeku.writeObject(dataMember);
-            mesinPembeku.writeInt(TransaksiTiket.getTotalTiketTerjual());
-            mesinPembeku.writeDouble(TransaksiTiket.getTotalPendapatan());
-
-            mesinPembeku.close();
-            System.out.println("[FILE] Data berhasil disimpan ke " + FILE_DATA
-                    + " (" + daftarFilm.size() + " film, " + dataMember.size() + " member).");
-            return true;
+            return simpanDataKeFile(Path.of(FILE_DATA));
         } catch (IOException e) {
-            System.out.println("[FILE] Gagal menyimpan data: " + e.getMessage());
             return false;
         }
     }
 
+    /** Menyimpan data ke lokasi file yang ditentukan.
+     * @param lokasi lokasi file tujuan
+     * @return true jika penyimpanan berhasil
+     * @throws IOException jika file tidak dapat ditulis
+     */
+    public boolean simpanDataKeFile(Path lokasi) throws IOException {
+        try (FileOutputStream fileKeluar = new FileOutputStream(lokasi.toFile());
+             ObjectOutputStream mesinPembeku = new ObjectOutputStream(fileKeluar)) {
+            mesinPembeku.writeObject(daftarFilm);
+            mesinPembeku.writeObject(dataMember);
+            mesinPembeku.writeInt(TransaksiTiket.getTotalTiketTerjual());
+            mesinPembeku.writeDouble(TransaksiTiket.getTotalPendapatan());
+            mesinPembeku.flush();
+            return true;
+        }
+    }
+
+    /** Memuat data tersimpan jika file tersedia.
+     * @return true jika data berhasil dimuat
+     */
     @SuppressWarnings("unchecked")
     public boolean muatDataDariFile() {
-        File fileData = new File(FILE_DATA);
-        if (!fileData.exists()) {
-            System.out.println("[FILE] " + FILE_DATA + " belum ada, tidak ada data yang dimuat.");
+        try {
+            return muatDataDariFile(Path.of(FILE_DATA));
+        } catch (IOException | ClassNotFoundException | ClassCastException e) {
             return false;
         }
+    }
 
-        try {
-            FileInputStream fileMasuk = new FileInputStream(fileData);
-            ObjectInputStream mesinPembangkit = new ObjectInputStream(fileMasuk);
-
+    /** Memuat data dari lokasi file yang ditentukan.
+     * @param lokasi lokasi file sumber
+     * @return true jika data berhasil dimuat
+     * @throws IOException jika file gagal dibaca
+     * @throws ClassNotFoundException jika kelas objek tersimpan tidak ditemukan
+     */
+    public boolean muatDataDariFile(Path lokasi) throws IOException, ClassNotFoundException {
+        File fileData = lokasi.toFile();
+        if (!fileData.exists()) {
+            return false;
+        }
+        try (FileInputStream fileMasuk = new FileInputStream(fileData);
+             ObjectInputStream mesinPembangkit = new ObjectInputStream(fileMasuk)) {
             ArrayList<Film> filmDimuat = (ArrayList<Film>) mesinPembangkit.readObject();
             HashMap<String, Member> memberDimuat = (HashMap<String, Member>) mesinPembangkit.readObject();
             int tiketDimuat = mesinPembangkit.readInt();
             double pendapatanDimuat = mesinPembangkit.readDouble();
-
-            mesinPembangkit.close();
-
+            if (filmDimuat == null || memberDimuat == null || tiketDimuat < 0 || pendapatanDimuat < 0) {
+                return false;
+            }
             daftarFilm = filmDimuat;
             dataMember = memberDimuat;
             TransaksiTiket.setStatistik(tiketDimuat, pendapatanDimuat);
-            System.out.println("[FILE] Data berhasil dimuat dari " + FILE_DATA
-                    + " (" + daftarFilm.size() + " film, " + dataMember.size() + " member).");
             return true;
-        } catch (IOException | ClassNotFoundException e) {
-            System.out.println("[FILE] Gagal memuat data: " + e.getMessage());
-            return false;
         }
     }
 
@@ -221,23 +256,26 @@ public class Bioskop {
         }
 
         try {
-            Scanner mesinBaca = new Scanner(fileLog);
             StringBuilder isi = new StringBuilder();
             int jumlahCatatan = 0;
-            while (mesinBaca.hasNextLine()) {
-                isi.append(mesinBaca.nextLine()).append("\n");
-                jumlahCatatan++;
+            try (Scanner mesinBaca = new Scanner(fileLog)) {
+                while (mesinBaca.hasNextLine()) {
+                    isi.append(mesinBaca.nextLine()).append("\n");
+                    jumlahCatatan++;
+                }
             }
-            mesinBaca.close();
             isi.append("--- Total ").append(jumlahCatatan).append(" catatan ---");
             return isi.toString();
-        } catch (FileNotFoundException e) {
-            return "[FILE] Gagal: file log tidak ditemukan.";
+        } catch (IOException e) {
+            return "[FILE] Gagal membaca log: " + e.getMessage();
         }
     }
 
-    public ArrayList<Film> getDaftarFilm() {
-        return new ArrayList<>(daftarFilm);
+    /** Mengembalikan daftar film yang tidak dapat dimodifikasi pemanggil.
+     * @return daftar film read-only
+     */
+    public List<Film> getDaftarFilm() {
+        return Collections.unmodifiableList(daftarFilm);
     }
 
     public String getDaftarMemberTeks() {

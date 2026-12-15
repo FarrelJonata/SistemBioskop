@@ -1,4 +1,10 @@
-package com.mycompany.sistembioskop;
+package com.mycompany.sistembioskop.view;
+
+import com.mycompany.sistembioskop.model.*;
+import com.mycompany.sistembioskop.controller.FormFilmController;
+import com.mycompany.sistembioskop.controller.LoginController;
+import com.mycompany.sistembioskop.controller.DashboardController;
+import com.mycompany.sistembioskop.controller.SistemBioskop;
 
 import java.io.IOException;
 import java.util.Optional;
@@ -36,8 +42,8 @@ import javafx.stage.WindowEvent;
 import javafx.util.StringConverter;
 
 public class BioskopGUI extends Application {
-    private static final String USERNAME_VALID = "admin";
-    private static final String PASSWORD_VALID = "admin123";
+    private static final double DASHBOARD_WIDTH = 1100;
+    private static final double DASHBOARD_HEIGHT = 660;
 
     private static final String GAYA_TOMBOL = "-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;";
     private static final String GAYA_TOMBOL_HOVER = "-fx-background-color: #1d4ed8; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;";
@@ -115,52 +121,18 @@ public class BioskopGUI extends Application {
     }
 
     private Scene buatSceneLogin() {
-        Label judul = new Label("CineTix Lampung");
-        judul.setStyle("-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: #111827;");
-        Label subjudul = new Label("Sistem Manajemen Bioskop - Login Petugas");
-        subjudul.setStyle("-fx-text-fill: #6b7280;");
-
-        TextField fieldUser = new TextField();
-        fieldUser.setPromptText("Username");
-        PasswordField fieldPass = new PasswordField();
-        fieldPass.setPromptText("Password");
-
-        GridPane form = new GridPane();
-        form.setHgap(12);
-        form.setVgap(12);
-        form.setAlignment(Pos.CENTER);
-        form.add(new Label("Username"), 0, 0);
-        form.add(fieldUser, 1, 0);
-        form.add(new Label("Password"), 0, 1);
-        form.add(fieldPass, 1, 1);
-
-        Label labelPesan = new Label("Gunakan username admin dan password admin123");
-        labelPesan.setStyle("-fx-text-fill: #6b7280;");
-
-        Button tombolMasuk = new Button("Masuk");
-        tombolMasuk.setPrefWidth(160);
-        aturHover(tombolMasuk, GAYA_TOMBOL, GAYA_TOMBOL_HOVER);
-
-        Runnable prosesLogin = () -> {
-            if (fieldUser.getText().trim().equals(USERNAME_VALID) && fieldPass.getText().equals(PASSWORD_VALID)) {
-                labelPetugas.setText("Petugas: " + fieldUser.getText().trim());
-                fieldPass.clear();
-                labelPesan.setText("Gunakan username admin dan password admin123");
-                labelPesan.setStyle("-fx-text-fill: #6b7280;");
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/mycompany/sistembioskop/LoginView.fxml"));
+            Parent root = loader.load();
+            LoginController controller = loader.getController();
+            controller.setOnLoginSuccess(username -> {
+                labelPetugas.setText("Petugas: " + username);
                 tampilkanDashboard();
-            } else {
-                labelPesan.setText("Username atau password salah!");
-                labelPesan.setStyle("-fx-text-fill: #dc2626; -fx-font-weight: bold;");
-            }
-        };
-        tombolMasuk.setOnAction(e -> prosesLogin.run());
-        fieldPass.setOnAction(e -> prosesLogin.run());
-
-        VBox root = new VBox(18, judul, subjudul, form, tombolMasuk, labelPesan);
-        root.setAlignment(Pos.CENTER);
-        root.setPadding(new Insets(30));
-        root.setStyle("-fx-background-color: #f3f4f6;");
-        return new Scene(root, 480, 420);
+            });
+            return new Scene(root);
+        } catch (IOException e) {
+            throw new IllegalStateException("Gagal memuat LoginView.fxml", e);
+        }
     }
 
     private Scene buatSceneDashboard() {
@@ -177,7 +149,17 @@ public class BioskopGUI extends Application {
         dashboardRoot.setBottom(buatStatusBar());
         dashboardRoot.setCenter(panelFilm);
 
-        Scene scene = new Scene(dashboardRoot, 1100, 660);
+        Scene scene;
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/mycompany/sistembioskop/DashboardView.fxml"));
+            Parent root = loader.load();
+            DashboardController controller = loader.getController();
+            controller.setBioskop(bioskop);
+            controller.setContent(dashboardRoot);
+            scene = new Scene(root, DASHBOARD_WIDTH, DASHBOARD_HEIGHT);
+        } catch (IOException e) {
+            throw new IllegalStateException("Gagal memuat DashboardView.fxml", e);
+        }
         scene.setOnKeyPressed(e -> {
             if (e.getCode() == KeyCode.ESCAPE) {
                 fieldCari.clear();
@@ -330,7 +312,7 @@ public class BioskopGUI extends Application {
 
     private Node buatPanelTambahFXML() {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("FormFilmView.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/mycompany/sistembioskop/FormFilmView.fxml"));
             Parent akar = loader.load();
             formFilmController = loader.getController();
             formFilmController.setBioskop(bioskop);

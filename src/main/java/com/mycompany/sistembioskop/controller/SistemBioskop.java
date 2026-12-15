@@ -1,4 +1,6 @@
-package com.mycompany.sistembioskop;
+package com.mycompany.sistembioskop.controller;
+
+import com.mycompany.sistembioskop.model.*;
 
 import java.util.InputMismatchException;
 import java.util.Locale;
@@ -319,7 +321,7 @@ public class SistemBioskop {
         }
     }
 
-    static void isiDataAwal(Bioskop target) throws DataTidakValidException {
+    public static void isiDataAwal(Bioskop target) throws DataTidakValidException {
         target.tambahFilm(new FilmReguler("Langit Terakhir", "Drama", 110, 35000, 2));
         target.tambahFilm(new FilmReguler("Tawa di Ujung Senja", "Komedi", 95, 35000, 4));
         target.tambahFilm(new Film3D("Petualangan Rimba Biru", "Animasi", 100, 40000, 5000));
