@@ -1,3 +1,5 @@
 [2026-11-12 08:56:33] MBR001 (Budi Santoso) membeli 2 tiket IMAX "Badai Samudra" | Total Rp 135.000
 [2026-11-12 08:57:46] MBR002 (Siti Aminah) membeli 3 tiket Reguler "Langit Terakhir" | Total Rp 105.000
 [2026-12-04 20:27:00] MBR003 (Rizky Pratama) membeli 2 tiket Reguler "Langit Terakhir" | Total Rp 63.000
+[2026-12-15 08:33:53] MBR004 (Bagas Dava) membeli 2 tiket 3D "Reza Cyborg" | Total Rp 100.000
+[2026-12-15 08:34:14] MBR001 (Budi Santoso) membeli 1 tiket IMAX "Badai Samudra" | Total Rp 67.500
